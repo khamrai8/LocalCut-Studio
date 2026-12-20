@@ -104,6 +104,9 @@ python -m unittest discover -s tests -v
 
 On Windows use `.venv\Scripts\python.exe` instead of `python` if the virtual environment is not activated. Tests use generated colors, tones, and fictitious text; no interview recordings or downloaded models are required.
 
-## License / release status
+## 라이선스
 
-공개 준비용 초안입니다. 프로젝트 소유자의 라이선스 선택이 아직 완료되지 않아 이 배포본은 오픈소스 라이선스를 부여하지 않습니다. 공개 전 프로젝트 라이선스와 제3자 구성요소의 배포 조건을 확인해야 합니다. See [THIRD_PARTY.md](THIRD_PARTY.md).
+LocalCut Studio는 MIT 라이선스로 배포됩니다.
+
+자세한 내용은 [LICENSE](LICENSE)를 참고하세요.
+외부 라이브러리에는 각 라이브러리의 라이선스가 적용됩니다.

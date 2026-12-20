@@ -93,7 +93,10 @@ See [CHANGELOG.md](CHANGELOG.md) for changes and [THIRD_PARTY.md](THIRD_PARTY.md
 
 ## License
 
-This is a release-preparation draft. The project's license is pending owner approval; an open-source license is not yet granted. Do not publish this archive as an open-source release until the license and applicable third-party terms are confirmed.
+LocalCut Studio is licensed under the MIT License.
+
+See [LICENSE](LICENSE) for details.
+Third-party dependencies are subject to their respective licenses.
 
 ## Contributors & Credits
 

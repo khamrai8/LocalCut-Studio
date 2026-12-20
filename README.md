@@ -94,3 +94,13 @@ See [CHANGELOG.md](CHANGELOG.md) for changes and [THIRD_PARTY.md](THIRD_PARTY.md
 ## License
 
 This is a release-preparation draft. The project's license is pending owner approval; an open-source license is not yet granted. Do not publish this archive as an open-source release until the license and applicable third-party terms are confirmed.
+
+## Contributors & Credits
+
+- **[khamrai8](https://github.com/khamrai8)** — Creator & Project Maintainer
+  - Project planning, requirements, real-world testing and quality validation.
+
+- **ChatGPT (OpenAI)** — AI Development Partner
+  - Assisted with architecture, implementation, UI/UX design, debugging and documentation.
+
+Built through human-AI collaboration.

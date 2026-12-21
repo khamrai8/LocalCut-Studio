@@ -1,2 +1,2 @@
-Pillow>=10.4,<14
-imageio-ffmpeg>=0.5,<1
+# Source editor: use separately installed FFmpeg.
+Pillow>=13.0.0,<14

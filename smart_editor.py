@@ -5,11 +5,46 @@ import threading, queue, subprocess, sys, json, re, urllib.request, tempfile, sh
 import time, hashlib
 from i18n import tr, event_text, filetypes as localized_types, Choice, LANGUAGE, save_language
 from localcut import NAME, VERSION, cache_dir, ffmpeg_path
+from portable_runtime import ai_engine_available
+from ai_runtime import transcribe
+from urllib.error import HTTPError
 FF=ffmpeg_path()
 MODEL='qwen3:4b'
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise HTTPError(req.full_url, code, "Ollama redirects are forbidden", headers, fp)
+
 def request(path, payload=None):
+    if path not in ("/api/tags", "/api/show", "/api/chat"):
+        raise ValueError("Unapproved Ollama endpoint")
     req=urllib.request.Request('http://127.0.0.1:11434'+path, data=None if payload is None else json.dumps(payload).encode(), headers={'Content-Type':'application/json'})
-    with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req,timeout=600) as r: return json.load(r)
+    with urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect()).open(req,timeout=600) as r: return json.load(r)
+
+def require_local_model(chosen):
+    if chosen not in (MODEL, "qwen3:8b"):
+        raise ValueError("Only the configured local Qwen models are allowed")
+    tags=request("/api/tags")
+    entries=[m for m in tags.get("models",[]) if m.get("name")==chosen]
+    if not entries or not isinstance(entries[0].get("size"),int) or entries[0]["size"]<=0:
+        raise ValueError("Local model weights missing: ollama pull "+chosen)
+    info=request("/api/show",{"model":chosen})
+    if any(m.get(k) for m in (entries[0],info) for k in ("remote_host","remote_model","cloud")):
+        raise ValueError("Cloud models are not supported. Disable Ollama cloud features.")
+    if any("cloud" in str(m.get("name","")).lower() for m in entries):
+        raise ValueError("Cloud models are not supported")
+
+def validate_units(units,total):
+    if not isinstance(units,list) or not units:
+        raise ValueError("No recognized speech")
+    previous=0
+    for i,u in enumerate(units):
+        if not isinstance(u,dict) or type(u.get("id")) is not int or u["id"]!=i or not isinstance(u.get("text"),str):
+            raise ValueError("Invalid transcript record")
+        a,b=u.get("start"),u.get("end")
+        if any(type(v) not in (float,int) or not math.isfinite(v) for v in (a,b)) or not 0<=a<=b<=total+0.5 or a+0.05<previous:
+            raise ValueError("Invalid transcript timing")
+        previous=a
+    return units
 def ff(args):
     p=subprocess.run([FF,'-hide_banner',*map(str,args)],capture_output=True,text=True,encoding='utf-8',errors='replace',creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
     if p.returncode: raise RuntimeError(p.stderr[-2000:])
@@ -49,29 +84,22 @@ def select_topics(units,blocks,total,opts,strength):
         removed,keep=candidate,proposed
     return removed,keep
 
-def analyze(src,model,opts,strength,log,llm=MODEL,exclude=""):
+def analyze(src,opts,strength,log,llm=MODEL,exclude=""):
     started=time.monotonic()
     total=duration(src)
     cache=cache_dir(); cache.mkdir(parents=True,exist_ok=True)
-    st=src.stat(); key=hashlib.sha256(f'{src.resolve()}|{st.st_size}|{st.st_mtime_ns}|small-v2'.encode()).hexdigest(); cp=cache/(key+'.json')
+    st=src.stat(); key=hashlib.sha256(f'{src.resolve()}|{st.st_size}|{st.st_mtime_ns}|small-worker-v042'.encode()).hexdigest(); cp=cache/(key+'.json')
     try:
-        units=json.loads(cp.read_text(encoding='utf-8')); assert isinstance(units,list) and units
+        units=validate_units(json.loads(cp.read_text(encoding='utf-8')),total)
         log('Whisper 캐시 사용')
-    except (OSError,ValueError,AssertionError):
-        segments,_=model.transcribe(str(src),language='ko',word_timestamps=True,vad_filter=False,beam_size=5)
-        units=[]
-        for seg in segments:
-            words=seg.words or []; chunk=[]
-            def flush():
-                if chunk:
-                    units.append(dict(id=len(units),start=round(chunk[0].start,3),end=round(chunk[-1].end,3),text=''.join(w.word for w in chunk),kind='발언')); chunk.clear()
-            for w in words:
-                chunk.append(w)
-                if re.search(r'[.!?。！？]\s*$',w.word): flush()
-            flush()
-            if not words and seg.text.strip(): units.append(dict(id=len(units),start=seg.start,end=seg.end,text=seg.text,kind='발언'))
-        if not units: raise ValueError('음성 인식 결과 없음')
-        cp.write_text(json.dumps(units,ensure_ascii=False),encoding='utf-8')
+    except (OSError,ValueError,TypeError):
+        units=validate_units(transcribe(src,total,FF),total)
+        tmp=cp.with_name(cp.name+f".{time.time_ns()}.tmp")
+        try:
+            tmp.write_text(json.dumps(units,ensure_ascii=False,allow_nan=False),encoding='utf-8')
+            tmp.replace(cp)
+        finally:
+            tmp.unlink(missing_ok=True)
     log(f'음성 인식/캐시: {time.monotonic()-started:.1f}초')
     t=time.monotonic(); log('로컬 LLM 주제별 편집 분석 중')
     categories=['repeat','filler','extra','exclude']
@@ -174,8 +202,15 @@ def open_window(parent):
     topic=tk.StringVar();ttk.Label(form,text=tr('제외할 주제 (선택)')).pack(anchor='w',padx=5,pady=(8,2))
     ttk.Entry(form,textvariable=topic).pack(fill='x',padx=5)
     ttk.Label(form,text=tr('발언의 내용으로 축약하며 길이를 강제하지 않습니다. 음성 인식 캐시 및 편집 보고서는 PC에 저장됩니다.'),style='Muted.TLabel',wraplength=280).pack(anchor='w',padx=5,pady=8)
+    def setup():
+        from ai_setup import open_setup
+        open_setup(w)
+    ttk.Button(form,text=tr('AI 모델 설치 안내'),command=setup).pack(fill='x',padx=5,pady=3)
     def start(all_files=False):
         if busy[0]: return
+        if not ai_engine_available():
+            messagebox.showinfo(NAME,tr('AI 축약 실행 환경이 없습니다. 실행 환경 / AI 설정에서 준비하세요.'),parent=w)
+            setup();return
         selected=list(files) if all_files else [files[i] for i in box.curselection()]
         if not selected:
             messagebox.showinfo(tr('영상 선택'),event_text('편집할 인터뷰를 선택하거나 전체 영상 편집을 사용하세요.'),parent=w);return
@@ -184,15 +219,13 @@ def open_window(parent):
         status.set(tr('{count}개 영상 처리 중…',count=len(selected)));selected_btn.configure(state='disabled');all_btn.configure(state='disabled')
         def work():
             try:
-                from faster_whisper import WhisperModel
-                tags=request('/api/tags')
-                if chosen not in [m.get('name') for m in tags.get('models',[])]:raise ValueError('모델 미설치: ollama pull '+chosen)
-                q.put('로컬 Whisper 모델 로딩 중');model=WhisperModel('small',device='cpu',compute_type='int8',cpu_threads=4,local_files_only=True)
+                require_local_model(chosen)
+                q.put('로컬 Whisper 실행 환경 확인 중')
                 for p in selected:
                     q.put(Path(p).name)
-                    try:analyze(Path(p),model,settings,level,q.put,chosen,excluded)
+                    try:analyze(Path(p),settings,level,q.put,chosen,excluded)
                     except Exception as e:q.put('실패: '+str(e))
-            except Exception as e:q.put('설치/실행 오류: '+str(e)+' / README.md의 AI 설치 안내 확인')
+            except Exception as e:q.put('설치/실행 오류: '+str(e)+' / Tools > Runtime / AI setup 또는 README.md 확인')
             finally:q.put(None)
         threading.Thread(target=work,daemon=True).start()
     selected_btn=ttk.Button(actions,text=tr('선택 영상 AI 편집'),command=start,style='Accent.TButton');selected_btn.pack(side='left',padx=3)

@@ -8,9 +8,9 @@
 
 LocalCut Studio is a desktop video-making toolkit built around local media processing. Arrange photos, videos and text cards; mix music; clean up interviews; and use local speech recognition and a local LLM to suggest and apply content-based cuts.
 
-> **0.3.1-alpha · Windows-first · Korean / English UI**
+> **0.4.4-alpha 소스 공개판 · Windows-first · Korean / English UI**
 >
-> Early release candidate. Review all AI-generated edits before use. The 0.1.0 Windows build and 0.2.0 desktop layout were checked by the project owner; the 0.3.1 bilingual main window and both tool windows opened successfully on the owner's Windows PC, and the portable demo loaded. A fresh Windows demo export and live AI test have not been confirmed for 0.3.1.
+> 알파 버전입니다. AI 편집 결과는 반드시 검토하세요. 개발자 PC에서 0.4.4 Windows 실행 및 첫 실행 약관 확인 창의 동작을 확인했습니다. 공개 파일에는 제3자 실행 바이너리가 포함되지 않습니다.
 
 ## 무엇을 할 수 있나요?
 
@@ -24,14 +24,45 @@ LocalCut Studio is a desktop video-making toolkit built around local media proce
 | 인터뷰 편집 | 침묵 제거, 배속, 잡음 제거, 음량 평준화, 개별 또는 일괄 처리 |
 | 로컬 AI 축약 | 음성 인식 후 반복·추임새·불필요한 부연·지정 주제를 제거할 구간 제안 및 편집 |
 
-### 설치 (Windows)
+### 다운로드 및 실행
 
-1. [Python 3.12 Windows 버전](https://www.python.org/downloads/windows/)을 설치합니다. Python Launcher(`py`)와 Tkinter가 포함되어 있어야 합니다.
-2. 소스 ZIP을 임의의 새 폴더에 압축 해제합니다.
-3. `SETUP.bat`을 한 번 실행합니다. 가상환경과 기본 패키지를 설치합니다.
-4. `START.bat`으로 프로그램을 실행합니다. 실행할 때마다 패키지를 다시 설치하지 않습니다.
+이번 공개판은 **소스 전용**입니다. Python을 공식 사이트에서 별도로 설치한 후,
+소스 압축을 풀고 `FIRST_RUN.bat`을 실행하세요. 사전 빌드한 EXE, Microsoft
+런타임, Python/Pillow 바이너리, FFmpeg, AI 실행환경 및 모델은 배포하지 않습니다.
+[공개판 안내](PUBLIC_RELEASE.md)에서 공개 범위와 Microsoft 재배포 검토 상태를 확인할 수 있습니다.
 
-기본 기능은 AI 구성 없이 사용할 수 있습니다. 설치 과정에서는 인터넷 연결이 필요합니다. 소스 배포물에는 Python, FFmpeg 실행 파일, 모델, 폰트 또는 DeepFilter 실행 파일을 직접 포함하지 않습니다. 기본 FFmpeg는 imageio-ffmpeg 패키지에서 제공되는 실행 파일을 사용하며, 시스템 FFmpeg 또는 환경변수 `LOCALCUT_FFMPEG`로 지정한 실행 파일도 지원합니다. H.264(libx264) 및 AAC 인코더가 필요합니다.
+### 포터블 EXE (로컬 빌드 후보 — 재배포 보류)
+
+**Standard EXE 하나 + 선택형 AI 추가 기능**을 유지합니다.
+일반 영상 제작/인터뷰 편집은 별도 Python 설치 없이 이용하며, FFmpeg는
+별도 설치합니다. AI 축약 사용자는 현재 Python 3.14 x64, Ollama 및 모델을 준비합니다.
+
+1. 빌드 PC에 [Python 3.14.11 x64](https://www.python.org/downloads/windows/) 설치. OpenSSL 3.5.10 확인 (정확한 배포용 소스 버전).
+2. 새 폴더에 압축을 풀고 `BUILD_WINDOWS.bat` 실행. 기존 Full 빌드는 폐지.
+3. `dist/core/LocalCut-Studio/START_LOCALCUT.bat` 실행. Microsoft VC++ x64 런타임이 없으면 공식 페이지에서 별도 설치한 후 다시 실행합니다.
+4. `release-candidates`의 Standard 후보 ZIP 및 REVIEW ZIP을 검토.
+
+패키지 취약점 검사, AI DLL/모델/FFmpeg 실행 파일 혼입 검사, 구형 OpenSSL 검사,
+라이선스 고지 수집, 파일 SHA-256 인벤토리를 자동 수행합니다. 검사 실패
+시 새로운 배포 후보를 생성하지 않습니다. 0.4.4는 기존 SHA-256 및 Windows 서명/버전 증거에
+HACL* 원본 라이선스 헤더, FreeType/JPEG 출처, Pillow 코덱 고지 확인,
+Windows 바이너리 약관 확인 및 ZIP 교차 검증을 추가합니다.
+Microsoft CRT DLL을 직접 포함하지 않습니다. 0.4.3의 EXE, AI 설치 및
+축약 성공을 확인했으며 기존 AI 환경과 호환 모델 캐시는 재사용합니다.
+0.4.4의 첫 실행 약관 창 및 실행 후 정상 동작을 개발자 PC에서 확인했습니다.
+새 Windows PC에서의 검증과 네이티브 라이선스·보안 검토는 바이너리 배포 전 별도로 필요합니다.
+바이너리 배포 조건 검토가 끝나기 전에는 외부 Python/Pillow/FFmpeg 바이너리를 포함하지 않는 소스판을 배포할 수 있습니다.
+[제3자 출처 고지](THIRD_PARTY_CREDITS.md) · [빌드 안내](PORTABLE.md) · [배포 검토 체크리스트](DISTRIBUTION_REVIEW.md)
+
+### 소스 실행 (Windows)
+
+1. 위 Python을 별도 설치하고 `FIRST_RUN.bat` 실행 (설치 및 실행). 또는 `SETUP.bat` 후 `START.bat`.
+2. 이후에는 `START.bat`을 실행합니다. 최초 실행 시 FFmpeg 최초 설정 창의 winget 설치 또는 직접 선택을 이용합니다.
+3. 소스판에도 AI 내장 패키지가 없으며, AI는 프로그램의 실행 환경 / AI 설정에서 준비합니다.
+
+소스판도 최초 설치 시 pip-audit 검사 및 설치 버전 대조를 수행합니다. 이후 실행은 저장된 검사 기록과 설치 버전이 일치해야 합니다. 보안 업데이트 확인을 위해 주기적으로 SETUP.bat을 다시 실행하세요.
+
+기본 FFmpeg는 별도 설치된 호환 실행 파일을 사용합니다. H.264(libx264) 및 AAC 인코더가 필요합니다. `LOCALCUT_FFMPEG` 환경변수로 지정할 수도 있습니다.
 
 ### 영상 만들기
 
@@ -60,11 +91,17 @@ LocalCut Studio is a desktop video-making toolkit built around local media proce
 
 ### 로컬 AI 인터뷰 축약 (선택)
 
-1. [Ollama](https://ollama.com/download/windows)를 설치하고 로컬에서 실행합니다.
-2. `SETUP.bat`을 먼저 실행한 뒤 `INSTALL_AI.bat`을 실행하세요. faster-whisper, Qwen3 4B 모델과 Whisper small 모델을 최초 1회 내려받습니다.
-3. `START.bat` → **AI 축약** 버튼 또는 **도구 → AI 인터뷰 자동 축약**으로 이동합니다.
-4. 파일을 추가한 후 선택할 영상 또는 전체 영상에 적용할 제거 유형, 강도, 제외 주제를 지정합니다.
-5. 원본 옆에 새 MP4 및 JSON 보고서가 생성됩니다. 삭제할 구간이 없으면 영상은 생성하지 않고 검토 보고서를 남깁니다.
+1. 프로그램의 **도구 → 실행 환경 / AI 설정**을 엽니다.
+2. Python 3.14 x64 설치 후 **AI 실행환경 설치 / 업데이트**를 누릅니다. 공식 PyPI에서 AI 의존성을 별도의 사용자 로컬 가상환경으로 설치합니다.
+3. **Whisper small 모델 준비**를 누릅니다. [Ollama](https://ollama.com/download/windows)를 설치하고 클라우드 기능을 끈 뒤 재시작합니다. 명령 프롬프트에서 `ollama pull qwen3:4b` 실행.
+4. **AI 축약** 버튼으로 이동하여 파일 추가, 옵션, 제외 주제 및 선택/전체 편집을 지정합니다.
+5. 원본 옆에 새 MP4 및 JSON 보고서가 생성됩니다. 삭제할 구간이 없으면 검토 보고서만 남깁니다.
+
+설치는 취약점 검사와 네이티브 DLL 검사 및 실제 import 검증 통과 후에만 활성화합니다.
+설치가 실패하면 기존 동작 환경을 유지합니다. 새 환경과 이전 성공 환경은
+`%LOCALAPPDATA%\LocalCut-Studio\ai-runtime-v042`에 보관됩니다. 이전 환경은
+자동 삭제하지 않으므로 저장 공간이 늘어날 수 있습니다. 최초 구성 및
+업데이트 시 인터넷이 필요합니다. AI 실행 시 Whisper 모델을 자동 다운로드하지 않습니다.
 
 기본 Qwen3 4B 외에 `ollama pull qwen3:8b`로 8B 모델을 설치하면 UI에서 해당 모델을 선택할 수 있습니다. Whisper는 CPU INT8 경로를 사용하므로 별도 GPU가 필수는 아닙니다. Ollama 처리 속도와 메모리 사용량은 모델 및 하드웨어에 따라 달라집니다.
 
@@ -76,7 +113,7 @@ Windows는 맑은 고딕을 기본으로 사용합니다. 자막 및 메시지 �
 
 ### 개인정보와 로컬 처리
 
-- 기본 영상 처리 및 음성 인식은 PC에서 실행됩니다. AI 편집은 Ollama의 로컬 API(`127.0.0.1:11434`)만 연결하도록 구성되어 있습니다. 모델 및 라이브러리 설치에는 인터넷이 필요하고, 실행 중 설치되지 않은 Whisper 모델을 자동 다운로드하지 않습니다.
+- 기본 영상 처리 및 음성 인식은 PC에서 실행됩니다. AI 편집은 Ollama의 로컬 API(`127.0.0.1:11434`)만 연결하며 HTTP 리다이렉트와 확인 가능한 클라우드 모델을 거부합니다. Ollama 자체 클라우드 기능은 별도로 꺼야 하며, 완전한 네트워크 격리는 아닙니다. 모델 및 라이브러리 설치에는 인터넷이 필요하고, 실행 중 설치되지 않은 Whisper 모델을 자동 다운로드하지 않습니다.
 - AI 음성 인식 캐시는 Windows에서 `%LOCALAPPDATA%\LocalCut-Studio\ai_cache`, Linux 계열에서는 `$XDG_CACHE_HOME/LocalCut-Studio/ai_cache` (기본 `~/.cache/LocalCut-Studio/ai_cache`)에 저장됩니다. 예전 버전 캐시는 자동으로 가져오지 않습니다.
 - 프로젝트 및 AI 보고서에는 원본 경로, 자막, 발언 내용 등이 포함될 수 있습니다. 영상과 함께 민감한 데이터로 취급하고, 불필요하면 사용자가 삭제하세요. 캐시는 자동 삭제되지 않습니다.
 - 이 프로그램 자체에 별도 원격 분석/텔레메트리 코드는 추가하지 않았지만, 외부 프로그램의 네트워크 설정과 동작까지 보장하는 보안 감사 제품은 아닙니다.
@@ -102,7 +139,7 @@ From the project root in an environment with the basic dependencies and a Korean
 python -m unittest discover -s tests -v
 ```
 
-On Windows use `.venv\Scripts\python.exe` instead of `python` if the virtual environment is not activated. Tests use generated colors, tones, and fictitious text; no interview recordings or downloaded models are required.
+On Windows use `.venv-044\Scripts\python.exe` instead of `python` if the virtual environment is not activated. Tests use generated colors, tones, and fictitious text; no interview recordings or downloaded models are required.
 
 ## 라이선스
 

@@ -1,0 +1,36 @@
+LocalCut Studio 0.4.4-alpha — Windows binary candidate
+Third-party Microsoft Distributable Code conditions (review draft)
+
+These conditions concern only Microsoft Distributable Code embedded in the
+Windows binary runtime. LocalCut Studio's original source remains MIT licensed.
+This is not a Microsoft license grant or a restriction on the MIT source.
+
+By choosing Accept and continue, you agree to preserve all Microsoft copyright,
+trademark and patent notices; not to imply Microsoft authorship or endorsement
+or use its trademarks in your program names; to use and redistribute the
+Microsoft Distributable Code only on permitted Microsoft operating systems,
+runtime technologies or application platforms; and not to include that code in
+malicious, deceptive or unlawful programs.
+
+If you redistribute Microsoft Distributable Code, comply with the applicable
+Microsoft terms, preserve notices, and obtain agreement from your distributors
+and external end users to terms protecting that code at least as much as the
+applicable Microsoft requirements. Do not redistribute the Windows binary
+candidate unless you have established your right to do so and confirmed that
+all applicable terms have been satisfied. Do not use this draft as evidence of
+Microsoft's authorization.
+
+To the extent permitted by applicable law, Microsoft Distributable Code is
+provided without warranties by LocalCut Studio; any warranties are provided
+solely by the party providing them, not by Microsoft. LocalCut Studio does not
+represent Microsoft. Nothing here limits rights that cannot lawfully be waived.
+
+Read the accompanying full Windows CPython license and applicable Microsoft
+terms before acceptance or any redistribution. Reference:
+https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files/
+https://visualstudio.microsoft.com/license-terms/
+
+This development candidate is for local evaluation. Its distribution terms
+require owner review against the actual Microsoft agreement before public
+binary distribution. If you do not accept, close the program or use the
+source-only package with your own separately installed dependencies.

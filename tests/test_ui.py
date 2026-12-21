@@ -21,6 +21,18 @@ class BrandTests(unittest.TestCase):
 
 
 class DesktopTests(unittest.TestCase):
+    def test_dependency_dialog_can_close(self):
+        try:
+            root = tk.Tk()
+        except tk.TclError as e:
+            self.skipTest(f"Tk desktop unavailable: {e}")
+        try:
+            from launcher import dependency_dialog
+            root.after(250, root.quit)
+            self.assertIsNone(dependency_dialog(root, "synthetic missing dependency"))
+        finally:
+            root.destroy()
+
     def test_main_and_tool_window_layout(self):
         try:
             root=tk.Tk()
@@ -40,6 +52,10 @@ class DesktopTests(unittest.TestCase):
             self.assertTrue(app.editor_window.winfo_exists())
             app.open_smart();root.update_idletasks()
             self.assertTrue(app.smart_window.winfo_exists())
+            from ai_setup import open_setup
+            setup=open_setup(root);root.update_idletasks()
+            self.assertTrue(setup.winfo_exists())
+            setup.destroy()
         finally:
             root.destroy()
 

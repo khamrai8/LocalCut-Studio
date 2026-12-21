@@ -1,3 +1,6 @@
--r requirements.txt
-faster-whisper>=1.1,<2
-av==15.1.0
+# Reference requirements for optional user-local AI environment.
+# The EXE does not contain these packages; ai_runtime.py installs them separately.
+faster-whisper>=1.2.1,<2
+av>=19.1.0,<20
+ctranslate2>=4.9.4,<5
+onnxruntime>=1.32,<2

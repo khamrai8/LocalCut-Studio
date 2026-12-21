@@ -43,6 +43,11 @@ def save_language(language,path=None):
 LANGUAGE=load_language()
 
 EN={
+"AI 축약 (AI판)":"AI Shortening (AI)",
+"AI 축약은 AI Edition에서 사용할 수 있습니다. 일반판에서도 영상 제작과 인터뷰 편집은 가능합니다.":"AI shortening requires AI Edition. Video creation and interview editing are available in Standard Edition.",
+"실행 환경 / AI 설정":"Runtime / AI setup",
+"AI 모델 설치 안내":"AI model setup",
+"AI 축약 실행 환경이 없습니다. 실행 환경 / AI 설정에서 준비하세요.":"AI shortening runtime is missing. Open Runtime / AI setup for instructions.",
 "준비":"Ready",
 "인터뷰 영상 편집기 열기":"Open Interview Editor",
 "AI 인터뷰 자동 축약":"AI Interview Shortening",

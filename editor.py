@@ -2,7 +2,7 @@ import tkinter as tk
 from tkinter import ttk,filedialog,messagebox
 import subprocess as sp, re, threading, pathlib, tempfile, os, queue
 from i18n import tr, event_text, filetypes as localized_types, Choice, LANGUAGE, save_language
-from localcut import NAME, VERSION, ffmpeg_path
+from localcut import NAME, VERSION, ROOT, ffmpeg_path
 import shutil, webbrowser
 FF=ffmpeg_path()
 q=queue.Queue(); files=[]
@@ -165,7 +165,7 @@ def open_window(parent=None):
  mode_var=Choice(root,['기존 FFmpeg','AI 일반','AI 강력','복합'],'기존 FFmpeg')
  ttk.Combobox(field('잡음 제거 방식'),textvariable=mode_var.var,values=mode_var.display,state='readonly').pack(fill='x')
  ttk.Button(form,text=tr('공식 AI 다운로드'),command=lambda:webbrowser.open('https://github.com/Rikorose/DeepFilterNet/releases/tag/v0.5.6')).pack(fill='x',padx=5,pady=3)
- base=pathlib.Path(__file__).resolve().parent
+ base=ROOT
  exe_var=tk.StringVar(value=str(base/'deep-filter.exe'));model_var=tk.StringVar(value='')
  for label,var,types in [('AI 실행 파일',exe_var,[('실행 파일','*.exe')]),('AI 모델 (선택)',model_var,[('모델','*.tar.gz')])]:
   row=field(label);line=ttk.Frame(row);line.pack(fill='x')

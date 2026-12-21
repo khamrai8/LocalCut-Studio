@@ -1,29 +1,19 @@
 """Shared paths and application metadata for LocalCut Studio."""
 import os
 import shutil
+import sys
 from pathlib import Path
 
 NAME = "LocalCut Studio"
-VERSION = "0.3.1-alpha"
-ROOT = Path(__file__).resolve().parent
+VERSION = "0.4.4-alpha"
+RESOURCE_ROOT = Path(__file__).resolve().parent
+ROOT = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else RESOURCE_ROOT
 
 
 def ffmpeg_path():
-    """Use an explicitly configured FFmpeg, the official Python helper, or PATH."""
-    custom = os.environ.get("LOCALCUT_FFMPEG")
-    if custom:
-        found = shutil.which(custom)
-        if found:
-            return found
-        raise RuntimeError("LOCALCUT_FFMPEG does not point to an executable.")
-    try:
-        import imageio_ffmpeg
-        return imageio_ffmpeg.get_ffmpeg_exe()
-    except (ImportError, RuntimeError):
-        found = shutil.which("ffmpeg")
-        if found:
-            return found
-        raise RuntimeError("FFmpeg not found. Run SETUP.bat or install FFmpeg.")
+    """Use an explicit executable, a separately installed copy, or source helper."""
+    from portable_runtime import find_ffmpeg
+    return find_ffmpeg()
 
 
 def caption_font():
